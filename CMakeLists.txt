@@ -75,6 +75,13 @@ set_target_properties(ColorGrade PROPERTIES
     MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
 )
 
+# Ad-hoc podpis celega bundla po vsakem buildu. Linker podpiše samo binarno datoteko, zato
+# podpis bundla ni veljaven in novejši macOS tak bundle ob nalaganju v Areno zavrne.
+add_custom_command(TARGET ColorGrade POST_BUILD
+    COMMAND codesign --force --sign - "$<TARGET_BUNDLE_DIR:ColorGrade>"
+    VERBATIM
+)
+
 # Dev-loop install target: symlinks the built .bundle into Resolume's
 # "Extra Effects" folder so `cmake --build build --target install_dev`
 # is all that's needed between edit/build/test cycles.
