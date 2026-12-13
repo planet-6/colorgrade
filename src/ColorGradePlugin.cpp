@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <dlfcn.h>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -78,11 +79,45 @@ constexpr float kMixMax = 100.0f;
 // Shader sources load from disk at InitGL for a fast dev loop. InitGL runs
 // once per instance load, so a shader edit still needs the effect removed and
 // re-added in Resolume.
+//
+// Razvojni build bere iz izvorne mape (COLORGRADE_SHADER_DIR). Build za izdajo
+// (COLORGRADE_BUNDLE_SHADERS=ON) te definicije nima in bere iz
+// Contents/Resources lastnega bundla. Pot do bundla da dladdr na funkciji v tem
+// modulu, ne CFBundle po identifikatorju: če sta v Areni hkrati razvojna in
+// prenesena kopija z istim identifikatorjem, bi CFBundle lahko vrnil napačno.
+std::string ShaderDirectory()
+{
+#ifdef COLORGRADE_SHADER_DIR
+	return COLORGRADE_SHADER_DIR;
+#else
+	Dl_info info{};
+	if( dladdr( reinterpret_cast< const void* >( &ShaderDirectory ), &info ) == 0 || info.dli_fname == nullptr )
+		return std::string();
+	// .../ColorGrade.bundle/Contents/MacOS/ColorGrade -> .../Contents/Resources
+	std::string path = info.dli_fname;
+	for( int i = 0; i < 2; ++i )
+	{
+		const size_t slash = path.rfind( '/' );
+		if( slash == std::string::npos )
+			return std::string();
+		path.erase( slash );
+	}
+	return path + "/Resources";
+#endif
+}
+
 std::string LoadShaderFile( const char* filename )
 {
 	std::ostringstream path;
-	path << COLORGRADE_SHADER_DIR << "/" << filename;
+	path << ShaderDirectory() << "/" << filename;
 	std::ifstream      file( path.str() );
+	if( !file )
+	{
+		// Brez tega bi manjkajoč shader v Areni pomenil le "vert 0 bytes".
+		const std::string msg = "ColorGrade: cannot open shader " + path.str();
+		FFGLLog::LogToHost( msg.c_str() );
+		return std::string();
+	}
 	std::ostringstream contents;
 	contents << file.rdbuf();
 	return contents.str();
@@ -102,7 +137,7 @@ static CFFGLPluginInfo PluginInfo(
 	0,                                                       // Plugin minor version
 	FF_EFFECT,                                               // Plugin type
 	"Live colour correction: exposure, tone and colour",     // Description
-	"github.com/gregorkunc/resolume_plugin"                  // About
+	"github.com/planet-6/colorgrade"                         // About
 );
 
 // A parameter registered with SetParamRange speaks REAL UNITS, in both

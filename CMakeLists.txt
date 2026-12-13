@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
-project(ColorGrade CXX)
+# Različica vtičnika: en sam vir za Info.plist (CFBundleShortVersionString in
+# CFBundleVersion) in za oznako izdaje, ki jo preveri scripts/make_release.sh.
+project(ColorGrade VERSION 1.0.0 LANGUAGES CXX)
 
 if(NOT APPLE)
     message(FATAL_ERROR "ColorGrade currently only targets macOS (FFGL .bundle build).")
@@ -39,9 +41,27 @@ target_include_directories(ColorGrade PRIVATE
 
 # Dev-loop shader loading: read straight from disk so edits show up on the
 # next build without a re-embed step, same convention as Chaser/SliceEdge/Tiler.
-target_compile_definitions(ColorGrade PRIVATE
-    COLORGRADE_SHADER_DIR="${CMAKE_SOURCE_DIR}/shaders"
-)
+#
+# Za izdajo (scripts/make_release.sh) to ne gre: absolutna pot do izvorne mape
+# na uporabnikovem računalniku ne obstaja. Z COLORGRADE_BUNDLE_SHADERS=ON se
+# shaderji skopirajo v ColorGrade.bundle/Contents/Resources, vtičnik pa jih
+# bere od tam (pot najde sam, glej LoadShaderFile). Privzeto OFF, da razvojna
+# zanka ostane enaka.
+option(COLORGRADE_BUNDLE_SHADERS "Copy the shaders into the bundle and load them from there (distributable build)" OFF)
+if(COLORGRADE_BUNDLE_SHADERS)
+    set(COLORGRADE_SHADER_FILES
+        "${CMAKE_SOURCE_DIR}/shaders/colorgrade.vert"
+        "${CMAKE_SOURCE_DIR}/shaders/colorgrade.frag"
+    )
+    target_sources(ColorGrade PRIVATE ${COLORGRADE_SHADER_FILES})
+    set_source_files_properties(${COLORGRADE_SHADER_FILES} PROPERTIES
+        MACOSX_PACKAGE_LOCATION "Resources"
+    )
+else()
+    target_compile_definitions(ColorGrade PRIVATE
+        COLORGRADE_SHADER_DIR="${CMAKE_SOURCE_DIR}/shaders"
+    )
+endif()
 
 set_target_properties(ColorGrade PROPERTIES
     BUNDLE TRUE
@@ -51,8 +71,8 @@ set_target_properties(ColorGrade PROPERTIES
     MACOSX_BUNDLE_INFO_PLIST "${REPO_ROOT}/cmake/Info.plist.in"
     MACOSX_BUNDLE_GUI_IDENTIFIER "com.gregorkunc.colorgrade"
     MACOSX_BUNDLE_BUNDLE_NAME "ColorGrade"
-    MACOSX_BUNDLE_BUNDLE_VERSION "1.0"
-    MACOSX_BUNDLE_SHORT_VERSION_STRING "1.0"
+    MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+    MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
 )
 
 # Dev-loop install target: symlinks the built .bundle into Resolume's

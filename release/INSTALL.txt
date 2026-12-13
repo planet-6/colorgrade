@@ -1,0 +1,76 @@
+Color Grade @VERSION@ - installation (macOS)
+============================================
+
+Requirements
+- macOS 11 (Big Sur) or later, Apple Silicon or Intel
+- Resolume Arena 7.3 or later
+
+Quit Resolume first: it only loads effects when it starts.
+
+
+Easy install: Install.command
+-----------------------------
+Double-click Install.command (keep it in the same folder as
+ColorGrade.bundle). It copies the plugin to
+
+    ~/Documents/Resolume Arena/Extra Effects/
+
+checks it, then moves an older copy of ColorGrade.bundle there to the Trash
+and puts the new one in its place (if anything fails, the old copy stays).
+If macOS does not let it use the Trash, the old copy goes to
+~/Documents/Resolume Arena/Replaced Plugins/ instead; delete it from there.
+It also removes the download quarantine, and warns if another copy of Color
+Grade sits in a plugin folder you added in Arena's Preferences (it does not
+touch that copy). Then start Resolume Arena.
+
+macOS may refuse to open it with a message that it is "not from an identified
+developer" or "cannot be verified". The installer is not notarized by Apple.
+To open it anyway:
+- try to open it once, then go to System Settings > Privacy & Security,
+  scroll down and click "Open Anyway" next to Install.command (this is the
+  only way on macOS 15 and later);
+- on older macOS you can also right-click (or Control-click) Install.command,
+  choose Open, then Open again in the dialog.
+
+Terminal may ask for permission to access your Documents folder. Allow it:
+the plugin folder is inside Documents.
+
+
+Manual install
+--------------
+1. Quit Resolume.
+2. Copy ColorGrade.bundle into this folder (Arena creates it on first start):
+
+     ~/Documents/Resolume Arena/Extra Effects/
+
+3. Remove the download quarantine. The plugin is ad-hoc signed, not notarized
+   by Apple, so macOS blocks a downloaded copy until you do this. Open
+   Terminal and run:
+
+     xattr -dr com.apple.quarantine "$HOME/Documents/Resolume Arena/Extra Effects/ColorGrade.bundle"
+
+4. Start Resolume Arena.
+
+Using a different folder: Arena can also scan folders you add in its
+Preferences (the extra effects / plugin folders setting). Put
+ColorGrade.bundle there and run the xattr command with that path.
+
+
+Where to find it
+----------------
+In the Effects tab of Resolume's browser, search for "Color Grade". Drag it
+onto a clip, a layer, a group or the composition.
+
+
+Update
+------
+Quit Resolume and run the new Install.command (or replace ColorGrade.bundle
+by hand and run the xattr command again). Start Resolume.
+
+
+Uninstall
+---------
+Quit Resolume and move ColorGrade.bundle from
+~/Documents/Resolume Arena/Extra Effects/ to the Trash.
+
+More: https://github.com/planet-6/colorgrade

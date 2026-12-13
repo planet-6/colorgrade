@@ -15,12 +15,15 @@ c++ -std=c++17 -O2 -o "$BIN/render" tools/render.cpp -framework OpenGL 2>/dev/nu
 
 # The parameter-table test links the real plugin against the built SDK, so it
 # needs the plugin to have been configured/built at least once.
+# CG_BUILD_DIR: katero build mapo uporabi (privzeto build). make_release.sh tu
+# poda build-release, da testi ne posegajo v razvojni build.
 FFGL=vendor/ffgl/source
-SDK=build/vendor-ffgl/libffgl-sdk.a
+BUILD_DIR="${CG_BUILD_DIR:-build}"
+SDK="$BUILD_DIR/vendor-ffgl/libffgl-sdk.a"
 if [ ! -f "$SDK" ]; then
 	echo "  (building the FFGL SDK once, for the parameter test)"
-	cmake -S . -B build >/dev/null
-	cmake --build build >/dev/null 2>&1
+	cmake -S . -B "$BUILD_DIR" >/dev/null
+	cmake --build "$BUILD_DIR" >/dev/null 2>&1
 fi
 c++ -std=c++17 -O2 -o "$BIN/test_params" tools/test_params.cpp src/ColorGradePlugin.cpp "$SDK" \
 	-I"$FFGL" -I"$FFGL/lib" -Isrc -DCOLORGRADE_SHADER_DIR='"shaders"' \

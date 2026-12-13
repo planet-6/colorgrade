@@ -8,7 +8,35 @@ touching the LED processor. Part of the Planet 6 tools; its slice-based
 siblings live in
 [planet-6/advanced-output-plugins](https://github.com/planet-6/advanced-output-plugins).
 
-## Requirements
+## Download and use
+
+A ready-made plugin (universal: Apple Silicon and Intel, macOS 11 or later,
+Resolume Arena 7.3+) is on the
+[latest release](https://github.com/planet-6/colorgrade/releases/latest).
+
+1. Quit Resolume, download `ColorGrade-<version>-macOS.zip` and unzip it.
+2. Double-click `Install.command`. It copies `ColorGrade.bundle` to
+   `~/Documents/Resolume Arena/Extra Effects/`, moves an older copy to the
+   Trash (or to `~/Documents/Resolume Arena/Replaced Plugins/`) and removes
+   the download quarantine. Neither the installer nor the
+   bundle is notarized (ad-hoc signed only), so if macOS refuses to open the
+   installer: System Settings > Privacy & Security > Open Anyway (on macOS 14
+   and older, right-click > Open also works). Allow Terminal access to the
+   Documents folder if asked.
+
+   By hand instead: copy the bundle into that folder (or a plugin folder you
+   added in Arena's Preferences) and run
+   ```sh
+   xattr -dr com.apple.quarantine "$HOME/Documents/Resolume Arena/Extra Effects/ColorGrade.bundle"
+   ```
+3. Start Resolume Arena and find **Color Grade** in the Effects tab.
+
+`INSTALL.txt` and `USER_GUIDE.txt` in the zip have the details, including how
+to uninstall.
+
+## Build from source and develop
+
+### Requirements
 
 - **macOS** — the plugin builds a `.bundle`; `CMakeLists.txt` fails fast on
   anything else.
@@ -16,7 +44,7 @@ siblings live in
 - **CMake 3.21+** — `brew install cmake`
 - **Resolume Arena or Avenue**
 
-## Building
+### Building
 
 ```sh
 git clone --recurse-submodules https://github.com/planet-6/colorgrade.git
@@ -29,16 +57,38 @@ Already cloned without submodules: `git submodule update --init --recursive`
 (the FFGL SDK in `vendor/ffgl` comes in that way).
 
 `install_dev` **symlinks** the built bundle into
-`~/Documents/Resolume/Extra Effects/`, so the next build is live without
+`~/Documents/Resolume/Extra Effects/` (add that folder in Arena's Preferences,
+or change `scripts/install_dev.sh`), so the next build is live without
 reinstalling. In Resolume: *Preferences → Video I/O/Effects → rescan effects*,
-or restart Arena. The shader is read from disk when an instance loads, so after
-editing `shaders/colorgrade.frag` remove and re-add the effect.
+or restart Arena. The development build reads the shader from `shaders/` in
+the source tree when an instance loads, so after editing
+`shaders/colorgrade.frag` remove and re-add the effect.
 
 No build type is set by default, so it builds unoptimised unless you pass
 `-DCMAKE_BUILD_TYPE=Release`.
 
 The test suite runs offscreen, with no Resolume and no window:
 `tools/run_tests.sh`.
+
+### Making a release
+
+```sh
+scripts/make_release.sh v1.0.0        # --skip-tests, --allow-dirty
+```
+
+Refuses a working tree with uncommitted changes (other than `CLAUDE.md`)
+unless `--allow-dirty`. Builds from scratch in its own `build-release/` (never
+touches `build/`): Release, universal arm64 + x86_64, macOS 11+, with the
+shaders copied into the bundle's `Contents/Resources`
+(`-DCOLORGRADE_BUNDLE_SHADERS=ON`) instead of read from the source tree. It
+ad-hoc signs and verifies the bundle, runs `tools/run_tests.sh` plus
+`tools/load_bundle.cpp` (loads the finished bundle like a host, both
+architectures), writes the zip (bundle, `Install.command`, `INSTALL.txt`,
+`USER_GUIDE.txt`), `SHA256SUMS` and `RELEASE_NOTES.md` to `dist/<version>/`,
+then extracts the zip with both `ditto` and `unzip` and checks it again. The
+version must match `project(VERSION)` in `CMakeLists.txt`. Tagging and
+publishing the GitHub release stay manual. The texts that go into the zip
+live in `release/`.
 
 ## Using it
 

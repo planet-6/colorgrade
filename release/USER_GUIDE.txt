@@ -1,0 +1,49 @@
+Color Grade @VERSION@ - user guide
+==================================
+
+Live colour correction as one Resolume effect: Premiere's Lumetri > Basic
+Correction panel, parameter for parameter, plus gamma and R/G/B gain like an
+LED processor's own controls. Use it to match cameras during a show, or to
+correct what goes to the LED wall without touching the processor.
+
+Install: quit Resolume, double-click Install.command, start Resolume Arena
+(details and the manual way in INSTALL.txt).
+
+It works on a clip, a layer, a group or the whole composition. All parameters
+animate and map to MIDI/OSC like any other Resolume parameter.
+
+Parameters (same order, names, ranges and directions as Lumetri)
+
+  Saturation    0 to 200 %     default 100   global saturation
+  Vibrance      -100 to +100   default 0     saturation weighted towards the
+                                             least saturated pixels, so skin
+                                             does not go first
+  Exposure      -2 to +2 EV    default 0     stops, in linear light
+  Contrast      -100 to +100   default 0     pivots on middle grey
+  Highlights    -100 to +100   default 0     broad bright tone zone
+  Shadows       -100 to +100   default 0     broad dark tone zone
+  Whites        -100 to +100   default 0     where the whites clip (top ~50
+                                             levels only)
+  Blacks        -100 to +100   default 0     where the blacks clip: right
+                                             lifts black to a milky shadow,
+                                             left crushes the shadows
+  Gamma         0.5 to 1.5     default 1.0   processor-style midtone gamma;
+                                             above 1 brightens
+  R / G / B Gain 50 to 150 %   default 100   per-channel gain, for when the
+                                             white on the wall does not match
+  Mix           0 to 100 %     default 100   blend with the untouched original
+  Dither        on/off         default on    hides 8-bit banding in gradients
+  Bypass        on/off         default off   bit-exact passthrough, for A/B
+
+Tips
+- Every slider's neutral value sits at the centre of its travel (Mix aside).
+- At the defaults with Dither off the effect is a bit-exact passthrough, and
+  an instance with nothing set costs no more than a plain texture copy, so it
+  can sit in a chain until you need it.
+- There is no Temperature/Tint on purpose: R/G/B Gain covers a wall that is
+  not balanced.
+- Saturation works in linear light, so it changes apparent brightness a
+  little more than an NLE's saturation slider does.
+
+Cost: about 1.4 % of a 60 fps frame at 1080p for a full grade (6 % at 4K),
+measured on an M3 Pro.
